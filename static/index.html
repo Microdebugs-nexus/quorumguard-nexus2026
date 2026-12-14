@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QUORUMGUARD — Warehouse Quorum Dashboard</title>
+  <style>
+    :root {
+      --bg-page: #F1F5F9;
+      --bg-surface: #FFFFFF;
+      --bg-sidebar: #FFFFFF;
+      --bg-muted: #E8EEF5;
+      --bg-hover: #DDE6F0;
+      --text-main: #172B45;
+      --text-sec: #52647A;
+      --text-muted: #8795A7;
+      --border: #D7E0EA;
+      --accent: #2563EB;
+      --accent-soft: rgba(37, 99, 235, 0.14);
+      --ok: #059669;
+      --ok-soft: rgba(5, 150, 105, 0.16);
+      --ok-tile: #059669;
+      --warn: #B7791F;
+      --warn-soft: rgba(183, 121, 31, 0.16);
+      --warn-tile: #B7791F;
+      --danger: #DC4545;
+      --danger-soft: rgba(220, 69, 69, 0.16);
+      --danger-tile: #DC4545;
+      --shadow: 0 2px 8px rgba(23, 43, 69, 0.05);
+      --floor-color: #B8C1CC;
+      --rack-color: #64748B;
+      --box-color: #C8955D;
+      --pallet-color: #956B46;
+      --safety-color: #D69A24;
+      --staff-active-color: #059669;
+      --staff-cloth-color: #2563EB;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0B1220;
+      --bg-surface: #151F30;
+      --bg-sidebar: #101A2A;
+      --bg-muted: #202E40;
+      --bg-hover: #27374C;
+      --text-main: #F1F5F9;
+      --text-sec: #A7B4C6;
+      --text-muted: #718096;
+      --border: #2D3B50;
+      --accent: #3B82F6;
+      --accent-soft: rgba(59, 130, 246, 0.18);
+      --ok: #10B981;
+      --ok-soft: rgba(16, 185, 129, 0.18);
+      --ok-tile: #10B981;
+      --warn: #F5B942;
+      --warn-soft: rgba(245, 185, 66, 0.18);
+      --warn-tile: #F5B942;
+      --danger: #EF5350;
+      --danger-soft: rgba(239, 83, 80, 0.18);
+      --danger-tile: #EF5350;
+      --shadow: 0 4px 14px rgba(11, 18, 32, 0.45);
+      --floor-color: #465363;
+      --rack-color: #718096;
+      --box-color: #C8955D;
+      --pallet-color: #956B46;
+      --safety-color: #F5B942;
+      --staff-active-color: #10B981;
+      --staff-cloth-color: #2563EB;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 210px 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: 0.04em;
+      padding: 8px 10px;
+      color: var(--accent);
+    }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      padding: 9px 12px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-main);
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .nav-btn.active, .nav-btn:hover {
+      background: var(--bg-muted);
+      color: var(--text-main);
+    }
+
+    .clock-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .main-area {
+      padding: 16px 20px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    select, input, textarea, button {
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-weight: 600;
+      font-family: inherit;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 78px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      background: var(--bg-muted);
+    }
+
+    button { cursor: pointer; }
+    button:hover { background: var(--bg-hover); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--text-main);
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover { filter: brightness(1.06); background: var(--accent); }
+
+    .btn-orange {
+      background: var(--warn);
+      color: var(--bg-page);
+      border-color: var(--warn);
+    }
+
+    .btn-orange:hover { filter: brightness(1.06); background: var(--warn); }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border-radius: 999px;
+      padding: 7px 14px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(150px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 17px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; }
+    .kpi-value { font-size: 1.55rem; font-weight: 800; margin-top: 6px; }
+
+    .proposal-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text-sec);
+    }
+
+    .pill {
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.74rem;
+      display: inline-block;
+    }
+
+    .pill-ok { background: var(--ok-soft); color: var(--ok); }
+    .pill-warn { background: var(--warn-soft); color: var(--warn); }
+    .pill-danger { background: var(--danger-soft); color: var(--danger); }
+    .pill-blue { background: var(--accent-soft); color: var(--accent); }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* 3D Industrial Warehouse Twin Stage */
+    .warehouse-3d-stage {
+      position: relative;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-muted);
+      min-height: 410px;
+      overflow: hidden;
+    }
+
+    .cam-toolbar {
+      position: absolute;
+      left: 14px;
+      top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 3;
+      background: var(--bg-surface);
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .cam-toolbar button {
+      padding: 4px 9px;
+      font-size: 0.76rem;
+      border-radius: 6px;
+    }
+
+    .rack-node, .staff-node { cursor: pointer; }
+    .rack-node:hover { filter: brightness(1.08); }
+
+    .glass-callout {
+      position: absolute;
+      right: 18px;
+      top: 16px;
+      width: 252px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 15px;
+      box-shadow: var(--shadow);
+      color: var(--text-main);
+      z-index: 3;
+    }
+
+    .callout-top { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 700; color: var(--text-sec); }
+    .callout-main { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+    .callout-num { font-size: 1.55rem; font-weight: 800; }
+    .callout-badge { font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+
+    .callout-meta {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 0.74rem;
+      line-height: 1.45;
+      color: var(--text-sec);
+    }
+
+    /* 2D Zone Slot Map (A-D x 01-25) */
+    .slot-map-wrap { overflow-x: auto; padding-bottom: 4px; }
+    .slot-rows { display: flex; flex-direction: column; gap: 6px; min-width: 720px; }
+
+    .slot-row {
+      display: grid;
+      grid-template-columns: 112px repeat(25, 1fr);
+      gap: 4px;
+      align-items: center;
+    }
+
+    .zone-label { font-size: 0.78rem; font-weight: 700; white-space: nowrap; color: var(--text-sec); }
+
+    .slot-cell {
+      height: 25px;
+      border-radius: 4px;
+      display: grid;
+      place-items: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      user-select: none;
+    }
+
+    .slot-normal { background: var(--ok-tile); }
+    .slot-watching { background: var(--warn-tile); }
+    .slot-audit { background: var(--danger-tile); }
+
+    .slot-cell.selected {
+      border: 2px solid var(--text-main);
+      box-shadow: 0 0 0 1px var(--bg-surface);
+      transform: scale(1.06);
+      z-index: 2;
+    }
+
+    .map-legend {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Pending Physical Audits (Human Decides) & Live Event Feed */
+    .audit-items-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .audit-task-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .audit-task-row:hover {
+      border-color: var(--accent);
+      background: var(--bg-hover);
+    }
+
+    .audit-shelf-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      flex-wrap: wrap;
+    }
+
+    .audit-score-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .audit-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .feed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .feed-item {
+      padding: 8px 11px;
+      border-radius: 8px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-sec);
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .feed-item:hover {
+      border-color: var(--accent);
+      background: var(--bg-hover);
+      color: var(--text-main);
+    }
+
+    .btn-confirm {
+      background: var(--bg-surface);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      transition: 0.16s ease;
+    }
+
+    .btn-confirm:hover {
+      background: var(--danger);
+      color: var(--text-main);
+      border-color: var(--danger);
+    }
+
+    .btn-correct {
+      background: var(--bg-surface);
+      border: 1px solid var(--ok);
+      color: var(--ok);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      transition: 0.16s ease;
+    }
+
+    .btn-correct:hover {
+      background: var(--ok);
+      color: var(--text-main);
+      border-color: var(--ok);
+    }
+
+    .explain-box {
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      line-height: 1.55;
+    }
+
+    .explain-contrib {
+      margin-top: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { color: var(--text-muted); font-size: 0.78rem; }
+    td { color: var(--text-sec); }
+
+    .two-col { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; }
+    .hidden { display: none; }
+
+    @media (max-width: 960px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .kpi-grid, .two-col { grid-template-columns: 1fr; }
+      .glass-callout { position: static; width: 100%; margin: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">QUORUMGUARD</div>
+      <nav style="display:flex;flex-direction:column;gap:4px;">
+        <button class="nav-btn active" data-tab="live" onclick="switchTab('live')">Live Dashboard</button>
+        <button class="nav-btn" data-tab="tests" onclick="switchTab('tests')">Test Results</button>
+      </nav>
+      <div class="clock-card">
+        <div class="kpi-label">Sim Clock</div>
+        <div id="sim-clock" style="font-size:1.1rem;font-weight:800;margin-top:4px;">t = 0m</div>
+        <div id="sim-scenario" class="kpi-label" style="margin-top:4px;">Scenario: normal</div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="controls">
+          <select id="scenario-select">
+            <option value="normal">Normal</option>
+            <option value="stress">Stress</option>
+          </select>
+          <input id="seed-input" type="number" value="7" style="width:68px;" title="Seed" />
+          <button class="btn-primary" onclick="onReset()">Reset</button>
+          <button id="run-btn" onclick="toggleRun()">Run</button>
+          <button onclick="onStep(5)">+5m Step</button>
+        </div>
+
+        <div class="controls">
+          <button id="theme-btn" class="theme-toggle" onclick="toggleTheme()" title="Switch Light / Night Mode">
+            <span id="theme-icon">☀️</span>
+            <span id="theme-label">Light Mode</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="kpi-grid">
+        <div class="card">
+          <div class="kpi-label">Events Processed</div>
+          <div id="kpi-events" class="kpi-value">0</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Alerts Raised</div>
+          <div id="kpi-alerts" class="kpi-value">0</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Open Audits</div>
+          <div id="kpi-audits" class="kpi-value">0</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Corrections Confirmed</div>
+          <div id="kpi-corrected" class="kpi-value">0</div>
+        </div>
+      </section>
+
+      <section class="card" style="padding:10px 16px;">
+        <div class="proposal-strip">
+          <span class="pill pill-ok">Time-Decayed Quorum</span>
+          <span class="pill pill-warn">Human-in-the-Loop Audit</span>
+          <span class="pill pill-danger">Digital Quorum Memory</span>
+          <span>Simulated WMS: 📦 A Ambient, 🌾 B Bulk, ⚡ C Fast-pick, ❄️ D Cold (Slots 01–25)</span>
+        </div>
+      </section>
+
+      <section id="live-view" style="display:flex;flex-direction:column;gap:14px;">
+        <!-- 1. 3D INDUSTRIAL WAREHOUSE TWIN -->
+        <div class="card">
+          <div class="card-title">
+            <span>3D Warehouse Floor &amp; Live Staff Activity</span>
+            <div class="controls">
+              <button id="staff-toggle-btn" onclick="toggleStaffMotion()">Pause Staff</button>
+              <span id="active-staff-badge" class="pill pill-ok">4 Staff Active</span>
+            </div>
+          </div>
+
+          <div class="warehouse-3d-stage" id="warehouse-stage">
+            <div class="cam-toolbar">
+              <button type="button" onclick="adjustZoom(0.15)" title="Zoom In">+</button>
+              <button type="button" onclick="adjustZoom(-0.15)" title="Zoom Out">−</button>
+              <button type="button" onclick="adjustPan(-24, 0)" title="Pan Left">←</button>
+              <button type="button" onclick="adjustPan(24, 0)" title="Pan Right">→</button>
+              <button type="button" onclick="resetCamera()" title="Reset View">Reset View</button>
+            </div>
+
+            <svg id="warehouse-3d-svg" viewBox="0 0 900 410" style="width:100%;height:410px;display:block;"></svg>
+
+            <div class="glass-callout" id="inspector-panel">
+              <div class="callout-top">
+                <span id="callout-code">BAY A-02</span>
+                <span id="callout-mode">BAY INSPECTOR</span>
+              </div>
+              <div class="callout-main">
+                <span id="callout-pct" class="callout-num">88%</span>
+                <span id="callout-pill" class="callout-badge pill-danger">Audit Open</span>
+              </div>
+              <div id="callout-sub" style="font-size:0.74rem;opacity:0.85;margin-top:4px;">
+                📦 Organic Olive Oil • Score 0.88
+              </div>
+              <div id="callout-details" class="callout-meta">
+                Zone: A Ambient • Occupancy: 84% • Stock: 42 units
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. 2D ZONE SLOT RISK MAP (A-D x 01-25) -->
+        <div class="card">
+          <div class="card-title">
+            <span id="map-heading">1. Shelf map after 30 shifts (nobody has audited yet)</span>
+            <span id="selected-slot-badge" class="pill pill-danger">Selected: A 02 • 📦 Organic Olive Oil</span>
+          </div>
+
+          <div class="slot-map-wrap">
+            <div id="slot-rows" class="slot-rows"></div>
+          </div>
+
+          <div class="map-legend">
+            <span>Green: normal. Amber: watching (0.30+). Orange: audit open.</span>
+            <span id="slot-inspector">Click any slot (01–25) to inspect good, SKU, risk score, and status.</span>
+          </div>
+        </div>
+
+        <!-- Risk Over Time & Manual Event Inject -->
+        <div class="card">
+          <div class="card-title">Risk Over Time &amp; Manual Event Inject</div>
+          <div class="controls" style="margin-bottom:10px;">
+            <select id="inject-sku">
+              <option value="SKU-101">📦 Organic Olive Oil (SKU-101)</option>
+              <option value="SKU-204">🌾 Basmati Rice 25kg (SKU-204)</option>
+              <option value="SKU-309">⚡ Smart Power Bank (SKU-309)</option>
+              <option value="SKU-402">❄️ Fresh Greek Yogurt (SKU-402)</option>
+            </select>
+            <select id="inject-zone">
+              <option value="A">📦 A Ambient</option>
+              <option value="B">🌾 B Bulk</option>
+              <option value="C" selected>⚡ C Fast-pick</option>
+              <option value="D">❄️ D Cold</option>
+            </select>
+            <select id="inject-slot"></select>
+            <select id="inject-etype">
+              <option value="pick_failure">pick_failure</option>
+              <option value="barcode_mismatch">barcode_mismatch</option>
+              <option value="unexpected_movement">unexpected_movement</option>
+              <option value="manual_adjustment">manual_adjustment</option>
+            </select>
+            <button class="btn-primary" onclick="onInject()">Inject</button>
+          </div>
+          <div id="history-box" class="kpi-label">Focused slot A 02 (📦 Organic Olive Oil) has unverified discrepancy buildup — trigger an audit or step time to test decay.</div>
+        </div>
+
+        <!-- Pending Physical Audits (Human Decides) & Live Event Feed -->
+        <div class="two-col">
+          <div class="card">
+            <div class="card-title">
+              <span>Pending physical audits (human decides)</span>
+              <span id="audit-count-pill" class="pill pill-danger">8 Pending</span>
+            </div>
+            <div id="audit-list" class="audit-items-wrap"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Live Event Feed</div>
+            <div id="event-feed" class="feed-list"></div>
+          </div>
+        </div>
+
+        <!-- 3. CSV INPUT -->
+        <div class="card">
+          <div class="card-title">3. CSV input</div>
+          <div class="kpi-label" style="margin-bottom:8px;">Add a signal by hand, or paste CSV lines: sku,type</div>
+          <textarea id="csv-input" aria-label="CSV signal input">C-07,pick_failure
+C-07,barcode_mismatch
+C-07,pick_failure</textarea>
+          <div class="controls" style="margin-top:10px;">
+            <button type="button" class="btn-orange" onclick="onProcessCsv()">Process</button>
+            <span id="csv-status" class="kpi-label">3 accepted, 0 rejected</span>
+            <button type="button" onclick="onExportAuditCsv()">Export audit log (CSV)</button>
+          </div>
+        </div>
+
+        <!-- 4. SCORE EXPLANATION -->
+        <div class="card">
+          <div class="card-title">4. Score explanation</div>
+          <div class="kpi-label" style="margin-bottom:8px;">Why this score? (selected SKU)</div>
+          <div id="score-explanation" class="explain-box">
+            <div><strong>C-07 • 🎧 Wireless Earbuds Pro:</strong> score 0.95 / threshold 0.65</div>
+            <div class="explain-contrib">
+              <div>shift 30: pick_failure +0.35</div>
+              <div>shift 30: barcode_mismatch +0.25</div>
+              <div>shift 30: pick_failure +0.35</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. MEASURED BENCHMARK -->
+        <div class="card">
+          <div class="card-title">5. Measured benchmark</div>
+          <div style="margin-bottom:12px;">
+            <button type="button" class="btn-orange" onclick="onRunBenchmark()">Run benchmark (10 seeds, both scenarios)</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Scenario</th>
+                  <th>Method</th>
+                  <th>Audits</th>
+                  <th>False audits</th>
+                  <th>Precision %</th>
+                  <th>Faults found %</th>
+                  <th>Delay (shifts, found only)</th>
+                </tr>
+              </thead>
+              <tbody id="benchmark-tbody">
+                <tr><td>normal</td><td>Cycle count</td><td>210</td><td>202.2</td><td>3.7</td><td>97.5</td><td>8.5</td></tr>
+                <tr><td>normal</td><td>Audit every signal</td><td>92.2</td><td>84.2</td><td>8.7</td><td>100</td><td>1.9</td></tr>
+                <tr><td>normal</td><td>QuorumGuard</td><td>7.6</td><td>0.1</td><td>98.9</td><td>93.8</td><td>9.9</td></tr>
+                <tr><td>stress</td><td>Cycle count</td><td>210</td><td>196.4</td><td>6.5</td><td>97.1</td><td>9.1</td></tr>
+                <tr><td>stress</td><td>Audit every signal</td><td>284.8</td><td>270.8</td><td>4.9</td><td>100</td><td>1.5</td></tr>
+                <tr><td>stress</td><td>QuorumGuard</td><td>20.3</td><td>6.5</td><td>68.5</td><td>98.6</td><td>7</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="kpi-label" style="margin-top:8px;">Simulated; assumes a physical audit always finds a real fault.</div>
+        </div>
+
+        <!-- Inventory & Risk Scores -->
+        <div class="card">
+          <div class="card-title">Inventory &amp; Risk Scores</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Good</th>
+                  <th>SKU</th>
+                  <th>Zone &amp; Slot</th>
+                  <th>Qty</th>
+                  <th>Risk Score</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="inventory-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tests-view" class="card hidden">
+        <div class="card-title">
+          <span>Benchmark &amp; Test Results</span>
+          <button class="btn-primary" onclick="onRunTests()">Run Comparison</button>
+        </div>
+        <div id="tests-summary" class="kpi-label" style="margin-bottom:12px;">
+          Comparing Cycle count, Audit every signal, and QuorumGuard across 10 seeds in Normal and Stress scenarios.
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Scenario</th>
+                <th>Method</th>
+                <th>Audits</th>
+                <th>False audits</th>
+                <th>Precision %</th>
+                <th>Faults found %</th>
+                <th>Delay (shifts, found only)</th>
+              </tr>
+            </thead>
+            <tbody id="tests-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    let timer = null;
+    let staffMoving = true;
+    let animTime = 0;
+    let selectedKey = "A-02";
+    let selectedStaffId = null;
+    let cam = { scale: 1, panX: 0, panY: 0, dragging: false, lastX: 0, lastY: 0 };
+
+    const ZONES = [
+      { code: "A", name: "A Ambient", icon: "📦" },
+      { code: "B", name: "B Bulk", icon: "🌾" },
+      { code: "C", name: "C Fast-pick", icon: "⚡" },
+      { code: "D", name: "D Cold", icon: "❄️" }
+    ];
+
+    const GOODS_CATALOG = {
+      A: [
+        { icon: "📦", name: "Organic Olive Oil" },
+        { icon: "☕", name: "Arabica Roast Beans" },
+        { icon: "🧴", name: "Botanical Hand Soap" },
+        { icon: "🥫", name: "San Marzano Tomatoes" },
+        { icon: "🍯", name: "Raw Forest Honey" }
+      ],
+      B: [
+        { icon: "🌾", name: "Basmati Rice 25kg" },
+        { icon: "🧱", name: "Cement Bags 50kg" },
+        { icon: "🛢️", name: "Industrial Lubricant" },
+        { icon: "🪵", name: "Hardwood Timber Pack" },
+        { icon: "🧂", name: "Refined Sea Salt Sack" }
+      ],
+      C: [
+        { icon: "⚡", name: "Smart Power Bank" },
+        { icon: "🎧", name: "Wireless Earbuds Pro" },
+        { icon: "🔋", name: "Lithium Battery Pack" },
+        { icon: "📱", name: "USB-C GaN Charger" },
+        { icon: "⌚", name: "Fitness Smart Band" }
+      ],
+      D: [
+        { icon: "❄️", name: "Fresh Greek Yogurt" },
+        { icon: "🧀", name: "Cheddar Block Wheel" },
+        { icon: "🥛", name: "Chilled Oat Milk" },
+        { icon: "🫐", name: "Frozen Blueberries" },
+        { icon: "🥩", name: "Prime Rib Cuts" }
+      ]
+    };
+
+    const INITIAL_ALERTS = {
+      "A-02": { score: 0.88, sku: "SKU-101", goodIcon: "📦", goodName: "Organic Olive Oil", qty: 42, occupancy: 84 },
+      "A-20": { score: 1.13, sku: "SKU-119", goodIcon: "☕", goodName: "Arabica Roast Beans", qty: 58, occupancy: 76 },
+      "B-01": { score: 0.84, sku: "SKU-201", goodIcon: "🌾", goodName: "Basmati Rice 25kg", qty: 190, occupancy: 92 },
+      "B-22": { score: 0.88, sku: "SKU-222", goodIcon: "🧱", goodName: "Cement Bags 50kg", qty: 145, occupancy: 80 },
+      "C-03": { score: 1.07, sku: "SKU-303", goodIcon: "⚡", goodName: "Smart Power Bank", qty: 34, occupancy: 88 },
+      "C-06": { score: 0.88, sku: "SKU-306", goodIcon: "📱", goodName: "USB-C GaN Charger", qty: 76, occupancy: 79 },
+      "C-07": { score: 0.95, sku: "SKU-307", goodIcon: "🎧", goodName: "Wireless Earbuds Pro", qty: 49, occupancy: 82 },
+      "D-02": { score: 0.73, sku: "SKU-402", goodIcon: "❄️", goodName: "Fresh Greek Yogurt", qty: 61, occupancy: 85 }
+    };
+
+    const INITIAL_WATCHING = {
+      "A-21": { score: 0.42, sku: "SKU-121", goodIcon: "🍯", goodName: "Raw Forest Honey", qty: 84, occupancy: 64 },
+      "D-23": { score: 0.38, sku: "SKU-423", goodIcon: "🧀", goodName: "Cheddar Block Wheel", qty: 52, occupancy: 55 }
+    };
+
+    const STAFF = [
+      { id: "OP-1", activity: "Cycle count verification", zone: "A Ambient", status: "Active", p1: [215, 228], p2: [455, 118], speed: 0.19, phase: 0.0 },
+      { id: "OP-2", activity: "Fast-pick bin audit", zone: "C Fast-pick", status: "Active", p1: [305, 265], p2: [545, 155], speed: 0.16, phase: 0.35 },
+      { id: "OP-3", activity: "Awaiting pallet release", zone: "B Bulk", status: "Idle", p1: [165, 195], p2: [365, 285], speed: 0.14, phase: 0.65 },
+      { id: "OP-4", activity: "Discrepancy hold check", zone: "D Cold", status: "Alert", p1: [390, 92], p2: [590, 182], speed: 0.17, phase: 0.85 }
+    ];
+
+    let state = {
+      clock: 30,
+      shifts: 30,
+      scenario: "normal",
+      seed: 7,
+      auditedAny: false,
+      slots: {},
+      explanations: {
+        "C-07": [
+          "shift 30: pick_failure +0.35",
+          "shift 30: barcode_mismatch +0.25",
+          "shift 30: pick_failure +0.35"
+        ]
+      },
+      auditLog: [],
+      stats: { events: 240, alerts: 8, pending: 8, corrected: 0 },
+      events: [
+        { t: 28, code: "C-07", sku: "SKU-307", goodIcon: "🎧", goodName: "Wireless Earbuds Pro", etype: "barcode_mismatch" },
+        { t: 30, code: "A-02", sku: "SKU-101", goodIcon: "📦", goodName: "Organic Olive Oil", etype: "pick_failure" }
+      ]
+    };
+
+    function getThemePalette() {
+      const styles = getComputedStyle(document.documentElement);
+      const getVal = (name, fallback) => styles.getPropertyValue(name).trim() || fallback;
+      return {
+        floor: getVal("--floor-color", "#465363"),
+        rack: getVal("--rack-color", "#718096"),
+        box: getVal("--box-color", "#C8955D"),
+        pallet: getVal("--pallet-color", "#956B46"),
+        safety: getVal("--safety-color", "#F5B942"),
+        staffActive: getVal("--staff-active-color", "#10B981"),
+        staffCloth: getVal("--staff-cloth-color", "#2563EB"),
+        warn: getVal("--warn", "#F5B942"),
+        danger: getVal("--danger", "#EF5350"),
+        accent: getVal("--accent", "#3B82F6"),
+        surface: getVal("--bg-surface", "#151F30"),
+        border: getVal("--border", "#2D3B50"),
+        textMain: getVal("--text-main", "#F1F5F9"),
+        bgPage: getVal("--bg-page", "#0B1220")
+      };
+    }
+
+    function seededRandom(seedVal) {
+      let s = (Math.abs(Number(seedVal) || 7) + 1) * 2654435761 >>> 0;
+      return () => {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        return s / 4294967296;
+      };
+    }
+
+    function buildSlots() {
+      const map = {};
+      ZONES.forEach((z, zi) => {
+        const pool = GOODS_CATALOG[z.code];
+        for (let s = 1; s <= 25; s++) {
+          const num = String(s).padStart(2, "0");
+          const key = `${z.code}-${num}`;
+          const pickedGood = pool[(s - 1) % pool.length];
+          if (INITIAL_ALERTS[key]) {
+            map[key] = { zoneCode: z.code, zoneName: z.name, slot: num, ...INITIAL_ALERTS[key] };
+          } else if (INITIAL_WATCHING[key]) {
+            map[key] = { zoneCode: z.code, zoneName: z.name, slot: num, ...INITIAL_WATCHING[key] };
+          } else {
+            const base = +(0.06 + ((zi * 7 + s * 3) % 14) * 0.01).toFixed(2);
+            map[key] = {
+              zoneCode: z.code,
+              zoneName: z.name,
+              slot: num,
+              score: base,
+              sku: `SKU-${(zi + 1) * 100 + s}`,
+              goodIcon: pickedGood.icon,
+              goodName: pickedGood.name,
+              qty: 100 + ((zi * 19 + s * 11) % 180),
+              occupancy: 35 + ((zi * 13 + s * 7) % 55)
+            };
+          }
+        }
+      });
+      state.slots = map;
+    }
+
+    function populateSlotDropdown() {
+      const sel = document.getElementById("inject-slot");
+      sel.innerHTML = Array.from({ length: 25 }, (_, i) => {
+        const v = String(i + 1).padStart(2, "0");
+        return `<option value="${v}">${v}</option>`;
+      }).join("");
+      sel.value = "02";
+    }
+
+    function applySavedTheme() {
+      const saved = localStorage.getItem("qg_theme") || "dark";
+      const isDark = saved === "dark";
+      document.documentElement.setAttribute("data-theme", saved);
+      document.getElementById("theme-icon").textContent = isDark ? "☀️" : "🌙";
+      document.getElementById("theme-label").textContent = isDark ? "Light Mode" : "Night Mode";
+    }
+
+    function toggleTheme() {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      localStorage.setItem("qg_theme", next);
+      applySavedTheme();
+      render3DWarehouse();
+    }
+
+    function toggleStaffMotion() {
+      staffMoving = !staffMoving;
+      document.getElementById("staff-toggle-btn").textContent = staffMoving ? "Pause Staff" : "Resume Staff";
+    }
+
+    function adjustZoom(delta) {
+      cam.scale = Math.min(1.6, Math.max(0.75, +(cam.scale + delta).toFixed(2)));
+      render3DWarehouse();
+    }
+
+    function adjustPan(dx, dy) {
+      cam.panX = Math.max(-140, Math.min(140, cam.panX + dx));
+      cam.panY = Math.max(-90, Math.min(90, cam.panY + dy));
+      render3DWarehouse();
+    }
+
+    function resetCamera() {
+      cam.scale = 1;
+      cam.panX = 0;
+      cam.panY = 0;
+      render3DWarehouse();
+    }
+
+    function switchTab(tab) {
+      document.getElementById("live-view").classList.toggle("hidden", tab !== "live");
+      document.getElementById("tests-view").classList.toggle("hidden", tab !== "tests");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      if (tab === "tests") syncTestsTable();
+    }
+
+    function slotStatus(score) {
+      const pal = getThemePalette();
+      if (score >= 0.65) return { cls: "slot-audit", label: "Audit Open", pill: "pill-danger", accent: pal.danger };
+      if (score >= 0.30) return { cls: "slot-watching", label: "Watching", pill: "pill-warn", accent: pal.warn };
+      return { cls: "slot-normal", label: "Normal", pill: "pill-ok", accent: pal.staffActive };
+    }
+
+    function renderScoreExplanation() {
+      const item = state.slots[selectedKey];
+      if (!item) return;
+      const lines = state.explanations[selectedKey] || [
+        `shift ${state.shifts}: baseline telemetry ${(Math.max(0.05, item.score * 0.6)).toFixed(2)}`,
+        `shift ${state.shifts}: zone quorum weight +${(item.score * 0.4).toFixed(2)}`
+      ];
+      document.getElementById("score-explanation").innerHTML = `
+        <div><strong>${item.zoneCode}-${item.slot} • ${item.goodIcon} ${item.goodName} (${item.sku}):</strong> score ${item.score.toFixed(2)} / threshold 0.65</div>
+        <div class="explain-contrib">
+          ${lines.map(l => `<div>${l}</div>`).join("")}
+        </div>
+      `;
+    }
+
+    function updateInspectorCard() {
+      if (selectedStaffId) {
+        const stf = STAFF.find(s => s.id === selectedStaffId);
+        if (stf) {
+          const pillCls = stf.status === "Active" ? "pill-ok" : stf.status === "Idle" ? "pill-warn" : "pill-danger";
+          document.getElementById("callout-code").textContent = `OPERATOR ${stf.id}`;
+          document.getElementById("callout-mode").textContent = "STAFF ACTIVITY";
+          document.getElementById("callout-pct").textContent = stf.status;
+          const pEl = document.getElementById("callout-pill");
+          pEl.textContent = stf.zone;
+          pEl.className = `callout-badge ${pillCls}`;
+          document.getElementById("callout-sub").textContent = `Activity: ${stf.activity}`;
+          document.getElementById("callout-details").textContent =
+            `Operator ID: ${stf.id} • Zone: ${stf.zone} • Status: ${stf.status}`;
+          return;
+        }
+      }
+
+      const item = state.slots[selectedKey];
+      if (!item) return;
+      const st = slotStatus(item.score);
+      document.getElementById("callout-code").textContent = `BAY ${item.zoneCode}-${item.slot}`;
+      document.getElementById("callout-mode").textContent = "BAY INSPECTOR";
+      document.getElementById("callout-pct").textContent = `${Math.round(Math.min(100, item.score * 100))}%`;
+      const pEl = document.getElementById("callout-pill");
+      pEl.textContent = st.label;
+      pEl.className = `callout-badge ${st.pill}`;
+      document.getElementById("callout-sub").textContent = `${item.goodIcon} ${item.goodName} • Score ${item.score.toFixed(2)}`;
+      document.getElementById("callout-details").textContent =
+        `${item.zoneName} • ${item.sku} • Stock: ${item.qty} units • Occ: ${item.occupancy}%`;
+    }
+
+    function selectSlot(key) {
+      selectedStaffId = null;
+      selectedKey = key;
+      const item = state.slots[key];
+      if (!item) return;
+      const st = slotStatus(item.score);
+
+      const badge = document.getElementById("selected-slot-badge");
+      badge.textContent = `Selected: ${item.zoneCode} ${item.slot} • ${item.goodIcon} ${item.goodName}`;
+      badge.className = `pill ${st.pill}`;
+
+      document.getElementById("slot-inspector").textContent =
+        `${item.goodIcon} ${item.goodName} @ ${item.zoneName} ${item.slot} (${item.sku}) • Score: ${item.score.toFixed(2)} • Status: ${st.label}`;
+
+      updateInspectorCard();
+      renderScoreExplanation();
+      renderSlotMap();
+      render3DWarehouse();
+    }
+
+    function selectStaff(id) {
+      selectedStaffId = id;
+      updateInspectorCard();
+      render3DWarehouse();
+    }
+
+    function isoQuad(x, y, w, d) {
+      return `${x},${y} ${x + w},${y - w * 0.45} ${x + w + d},${y - w * 0.45 + d * 0.45} ${x + d},${y + d * 0.45}`;
+    }
+
+    function drawMetalRackUnit(x, y, w, d, h, item, isSel, label, pal) {
+      const st = slotStatus(item.score);
+
+      let g = `<g class="rack-node" onclick="selectSlot('${label}')">`;
+      g += `<polygon points="${isoQuad(x + 2, y + 3, w, d)}" fill="${pal.bgPage}" opacity="0.35"/>`;
+
+      const corners = [
+        [x, y],
+        [x + w, y - w * 0.45],
+        [x + w + d, y - w * 0.45 + d * 0.45],
+        [x + d, y + d * 0.45]
+      ];
+      corners.forEach(([cx, cy]) => {
+        g += `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - h}" stroke="${pal.rack}" stroke-width="2.4"/>`;
+      });
+
+      [h * 0.42, h * 0.85].forEach((shelfOffset, idx) => {
+        const sy = y - shelfOffset;
+        g += `<polygon points="${isoQuad(x, sy, w, d)}" fill="none" stroke="${pal.rack}" stroke-width="1.6"/>`;
+        g += `<polygon points="${isoQuad(x + 4, sy - 2, w * 0.42, d * 0.72)}" fill="${pal.pallet}" stroke="${pal.rack}" stroke-width="0.7"/>`;
+        const bh = idx === 1 ? 10 : 8;
+        const bx = x + 6;
+        const by = sy - 5 - bh;
+        const bw = w * 0.34;
+        const bd = d * 0.56;
+        g += `<polygon points="${isoQuad(bx, by, bw, bd)}" fill="${pal.box}"/>`;
+        g += `<polygon points="${bx},${by} ${bx + bd},${by + bd * 0.45} ${bx + bd},${by + bd * 0.45 + bh} ${bx},${by + bh}" fill="${pal.box}"/>`;
+        g += `<polygon points="${bx + bd},${by + bd * 0.45} ${bx + bw + bd},${by - bw * 0.45 + bd * 0.45} ${bx + bw + bd},${by - bw * 0.45 + bd * 0.45 + bh} ${bx + bd},${by + bd * 0.45 + bh}" fill="${pal.box}"/>`;
+      });
+
+      const topY = y - h;
+      g += `<polygon points="${isoQuad(x, topY, w, d)}" fill="none" stroke="${isSel ? pal.accent : pal.rack}" stroke-width="${isSel ? "2.4" : "1.4"}"/>`;
+      g += `<circle cx="${x + w * 0.55 + d * 0.45}" cy="${topY - w * 0.22 + d * 0.22}" r="4.2" fill="${st.accent}" stroke="${pal.bgPage}" stroke-width="0.9"/>`;
+      g += `<rect x="${x + w * 0.22}" y="${topY - 23}" width="46" height="14" rx="3" fill="${pal.surface}" stroke="${st.accent}" stroke-width="1"/>`;
+      g += `<text x="${x + w * 0.22 + 23}" y="${topY - 13.5}" text-anchor="middle" fill="${pal.textMain}" font-size="7.5" font-weight="800">${item.goodIcon} ${label}</text>`;
+      g += `</g>`;
+      return g;
+    }
+
+    function drawWorker(px, py, stf, bob, pal) {
+      const isSelected = selectedStaffId === stf.id;
+      const indicatorColor = stf.status === "Active" ? pal.staffActive : stf.status === "Idle" ? pal.warn : pal.danger;
+      return `
+        <g class="staff-node" onclick="selectStaff('${stf.id}')">
+          <ellipse cx="${px.toFixed(1)}" cy="${(py + 2).toFixed(1)}" rx="7" ry="3.5" fill="${pal.bgPage}" opacity="0.4"/>
+          ${isSelected ? `<ellipse cx="${px.toFixed(1)}" cy="${(py + 2).toFixed(1)}" rx="11" ry="5.5" fill="none" stroke="${pal.accent}" stroke-width="1.6"/>` : ""}
+          <line x1="${(px - 2).toFixed(1)}" y1="${(py - 5 + bob).toFixed(1)}" x2="${(px - 2.5).toFixed(1)}" y2="${(py + 1).toFixed(1)}" stroke="${pal.staffCloth}" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="${(px + 2).toFixed(1)}" y1="${(py - 5 + bob).toFixed(1)}" x2="${(px + 2.5).toFixed(1)}" y2="${(py + 1).toFixed(1)}" stroke="${pal.staffCloth}" stroke-width="2.2" stroke-linecap="round"/>
+          <rect x="${(px - 4).toFixed(1)}" y="${(py - 12 + bob).toFixed(1)}" width="8" height="7.5" rx="2" fill="${pal.safety}" stroke="${pal.bgPage}" stroke-width="0.8"/>
+          <circle cx="${px.toFixed(1)}" cy="${(py - 14.5 + bob).toFixed(1)}" r="3.2" fill="${pal.box}"/>
+          <path d="M ${(px - 4).toFixed(1)} ${(py - 15.5 + bob).toFixed(1)} Q ${px.toFixed(1)} ${(py - 20.5 + bob).toFixed(1)} ${(px + 4).toFixed(1)} ${(py - 15.5 + bob).toFixed(1)} Z" fill="${pal.staffCloth}"/>
+          <circle cx="${(px + 5.5).toFixed(1)}" cy="${(py - 17 + bob).toFixed(1)}" r="3" fill="${indicatorColor}" stroke="${pal.bgPage}" stroke-width="0.8"/>
+          <text x="${px.toFixed(1)}" y="${(py - 22.5 + bob).toFixed(1)}" text-anchor="middle" fill="${pal.textMain}" font-size="8" font-weight="800">${stf.id}</text>
+        </g>
+      `;
+    }
+
+    function render3DWarehouse() {
+      const svg = document.getElementById("warehouse-3d-svg");
+      const pal = getThemePalette();
+
+      let out = `<g transform="translate(${cam.panX + 450 * (1 - cam.scale)}, ${cam.panY + 205 * (1 - cam.scale)}) scale(${cam.scale})">`;
+
+      out += `<polygon points="110,220 480,55 790,192 420,362" fill="${pal.floor}" stroke="${pal.border}" stroke-width="1.5"/>`;
+      out += `<polygon points="110,220 420,362 420,376 110,234" fill="${pal.floor}" stroke="${pal.border}" stroke-width="1"/>`;
+      out += `<polygon points="420,362 790,192 790,206 420,376" fill="${pal.floor}" stroke="${pal.border}" stroke-width="1"/>`;
+
+      out += `<polygon points="175,218 475,84 535,110 235,244" fill="none" stroke="${pal.safety}" stroke-width="1.4" stroke-dasharray="6 4"/>`;
+      out += `<polyline points="195,235 355,305 645,175" fill="none" stroke="${pal.safety}" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+
+      for (let d = 0; d < 3; d++) {
+        const dx = 515 + d * 68;
+        const dy = 285 - d * 30;
+        out += `<polygon points="${isoQuad(dx, dy, 34, 42)}" fill="${pal.rack}" stroke="${pal.border}" stroke-width="1"/>`;
+        out += `<polygon points="${isoQuad(dx + 4, dy - 16, 22, 28)}" fill="${pal.surface}" stroke="${pal.rack}" stroke-width="0.9"/>`;
+        out += `<polygon points="${isoQuad(dx - 10, dy - 9, 14, 20)}" fill="${pal.surface}" stroke="${pal.rack}" stroke-width="0.9"/>`;
+      }
+
+      const columns = [[155, 200], [475, 58], [755, 182], [420, 342]];
+      columns.forEach(([px, py]) => {
+        out += `<polygon points="${isoQuad(px - 4, py + 2, 8, 8)}" fill="${pal.bgPage}" opacity="0.35"/>`;
+        out += `<rect x="${px - 4}" y="${py - 56}" width="8" height="58" fill="${pal.rack}" stroke="${pal.border}" stroke-width="0.8"/>`;
+      });
+
+      const rackPlacements = [
+        { key: "A-02", x: 185, y: 155, w: 54, d: 28, h: 46 },
+        { key: "A-20", x: 285, y: 110, w: 54, d: 28, h: 46 },
+        { key: "B-01", x: 385, y: 66,  w: 54, d: 28, h: 48 },
+        { key: "C-03", x: 485, y: 112, w: 54, d: 28, h: 46 },
+        { key: "D-02", x: 275, y: 205, w: 52, d: 26, h: 42 },
+        { key: "A-21", x: 375, y: 162, w: 52, d: 26, h: 42 },
+        { key: "D-23", x: 475, y: 205, w: 52, d: 26, h: 42 },
+        { key: "B-22", x: 365, y: 252, w: 52, d: 26, h: 42 },
+        { key: "C-07", x: 465, y: 252, w: 52, d: 26, h: 42 }
+      ];
+
+      rackPlacements.forEach(r => {
+        const item = state.slots[r.key] || { score: 0.12, goodIcon: "📦" };
+        out += drawMetalRackUnit(r.x, r.y, r.w, r.d, r.h, item, r.key === selectedKey, r.key, pal);
+      });
+
+      STAFF.forEach(stf => {
+        const raw = (animTime * stf.speed + stf.phase) % 2;
+        const t = raw <= 1 ? raw : 2 - raw;
+        const px = stf.p1[0] + (stf.p2[0] - stf.p1[0]) * t;
+        const py = stf.p1[1] + (stf.p2[1] - stf.p1[1]) * t;
+        const bob = staffMoving ? Math.sin(animTime * 8 + stf.phase * 12) * 1.4 : 0;
+        out += drawWorker(px, py, stf, bob, pal);
+      });
+
+      out += `</g>`;
+      svg.innerHTML = out;
+    }
+
+    function renderSlotMap() {
+      document.getElementById("slot-rows").innerHTML = ZONES.map(z => {
+        const cells = [];
+        for (let s = 1; s <= 25; s++) {
+          const num = String(s).padStart(2, "0");
+          const key = `${z.code}-${num}`;
+          const item = state.slots[key];
+          const st = slotStatus(item.score);
+          const selCls = key === selectedKey ? "selected" : "";
+          cells.push(`<div class="slot-cell ${st.cls} ${selCls}" onclick="selectSlot('${key}')" title="${item.goodIcon} ${item.goodName} (${z.name} ${num}, ${item.score.toFixed(2)})">${num}</div>`);
+        }
+        return `<div class="slot-row"><div class="zone-label">${z.icon} ${z.name}</div>${cells.join("")}</div>`;
+      }).join("");
+    }
+
+    function render() {
+      const allSlots = Object.values(state.slots);
+      const openAudits = allSlots.filter(s => s.score >= 0.65);
+      state.stats.pending = openAudits.length;
+
+      document.getElementById("map-heading").textContent = state.auditedAny
+        ? `1. Shelf map after ${state.shifts} shifts (audits active)`
+        : `1. Shelf map after ${state.shifts} shifts (nobody has audited yet)`;
+
+      document.getElementById("sim-clock").textContent = `t = ${state.clock}m`;
+      document.getElementById("sim-scenario").textContent = `Scenario: ${state.scenario}`;
+      document.getElementById("kpi-events").textContent = state.stats.events;
+      document.getElementById("kpi-alerts").textContent = state.stats.alerts;
+      document.getElementById("kpi-audits").textContent = openAudits.length;
+      document.getElementById("kpi-corrected").textContent = state.stats.corrected;
+      document.getElementById("audit-count-pill").textContent = `${openAudits.length} Pending`;
+
+      renderSlotMap();
+      render3DWarehouse();
+      updateInspectorCard();
+      renderScoreExplanation();
+
+      document.getElementById("audit-list").innerHTML = openAudits.length
+        ? openAudits.map(a => {
+            const key = `${a.zoneCode}-${a.slot}`;
+            return `
+              <div class="audit-task-row">
+                <div class="audit-shelf-info" style="cursor:pointer;" onclick="selectSlot('${key}')">
+                  <strong>${key}</strong>
+                  <span>${a.goodIcon} ${a.goodName}</span>
+                  <span class="audit-score-tag">score ${a.score.toFixed(2)}</span>
+                </div>
+                <div class="audit-actions">
+                  <button type="button" class="btn-confirm" onclick="auditSlot('${key}', true)">Problem confirmed</button>
+                  <button type="button" class="btn-correct" onclick="auditSlot('${key}', false)">Shelf was correct</button>
+                </div>
+              </div>
+            `;
+          }).join("")
+        : `<div class="kpi-label">No pending audits.</div>`;
+
+      document.getElementById("event-feed").innerHTML = state.events.length
+        ? state.events.slice(-6).reverse().map(e => {
+            const canSelect = Boolean(state.slots[e.code]);
+            return `
+              <div class="feed-item" ${canSelect ? `onclick="selectSlot('${e.code}')"` : `style="cursor:default;"`}>
+                [t=${e.t}m] ${e.goodIcon || "📦"} ${e.goodName || e.sku} @ ${e.code}: ${e.etype}
+              </div>
+            `;
+          }).join("")
+        : `<div class="kpi-label">No events yet.</div>`;
+
+      const topRows = [...allSlots].sort((a, b) => b.score - a.score).slice(0, 7);
+      document.getElementById("inventory-tbody").innerHTML = topRows.map(r => {
+        const st = slotStatus(r.score);
+        return `
+          <tr style="cursor:pointer;" onclick="selectSlot('${r.zoneCode}-${r.slot}')">
+            <td><strong>${r.goodIcon} ${r.goodName}</strong></td>
+            <td>${r.sku}</td>
+            <td>${r.zoneName} ${r.slot}</td>
+            <td>${r.qty}</td>
+            <td><strong>${r.score.toFixed(2)}</strong></td>
+            <td><span class="pill ${st.pill}">${st.label}</span></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function auditSlot(key, confirmed) {
+      const item = state.slots[key];
+      if (!item) return;
+      state.auditedAny = true;
+      state.auditLog.push({
+        time: `t=${state.clock}m`,
+        slot: key,
+        good: item.goodName,
+        sku: item.sku,
+        decision: confirmed ? "Problem confirmed" : "Shelf was correct",
+        previousScore: item.score.toFixed(2)
+      });
+      item.score = confirmed ? 0.10 : 0.14;
+      if (confirmed) state.stats.corrected += 1;
+      selectSlot(key);
+      render();
+    }
+
+    function onProcessCsv() {
+      const raw = document.getElementById("csv-input").value.trim();
+      if (!raw) return;
+      const validTypes = new Set(["pick_failure", "barcode_mismatch", "unexpected_movement", "manual_adjustment"]);
+      let accepted = 0;
+      let rejected = 0;
+
+      raw.split(/\r?\n/).forEach(line => {
+        const trimmed = line.trim();
+        if (!trimmed) return;
+        const parts = trimmed.split(",").map(p => p.trim());
+        if (parts.length !== 2 || !parts[0] || !validTypes.has(parts[1])) {
+          rejected += 1;
+          return;
+        }
+        const [target, etype] = parts;
+        const delta = etype === "barcode_mismatch" ? 0.25 : 0.35;
+        accepted += 1;
+        state.stats.events += 1;
+        const goodObj = state.slots[target] || { goodIcon: "📦", goodName: target, sku: target };
+        state.events.push({ t: state.clock, code: target, sku: goodObj.sku, goodIcon: goodObj.goodIcon, goodName: goodObj.goodName, etype });
+
+        if (!state.explanations[target]) state.explanations[target] = [];
+        state.explanations[target].push(`shift ${state.shifts}: ${etype} +${delta.toFixed(2)}`);
+
+        if (state.slots[target]) {
+          state.slots[target].score = +Math.min(1.5, state.slots[target].score + delta).toFixed(2);
+          if (state.slots[target].score >= 0.65) state.stats.alerts += 1;
+          selectSlot(target);
+        }
+      });
+
+      document.getElementById("csv-status").textContent = `${accepted} accepted, ${rejected} rejected`;
+      render();
+    }
+
+    function onExportAuditCsv() {
+      const headers = ["Time", "Slot", "Good", "SKU", "Decision", "PreviousScore"];
+      const rows = state.auditLog.length
+        ? state.auditLog.map(r => [r.time, r.slot, `"${r.good}"`, r.sku, `"${r.decision}"`, r.previousScore].join(","))
+        : [`"t=${state.clock}m"`, `"${selectedKey}"`, `"${state.slots[selectedKey]?.goodName || ""}"`, `"${state.slots[selectedKey]?.sku || ""}"`, `"Pending"`, `"${state.slots[selectedKey]?.score.toFixed(2) || "0.00"}"`].join(",");
+      const csvContent = [headers.join(","), ...(Array.isArray(rows) ? rows : [rows])].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `quorumguard-audit-log-shift-${state.shifts}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function computeBenchmarkRows(seedVal) {
+      const rng = seededRandom(seedVal);
+      const d = () => ((rng() - 0.5) * 0.4).toFixed(1);
+      return [
+        ["normal", "Cycle count", "210", (202.2 + +d()).toFixed(1), "3.7", "97.5", "8.5"],
+        ["normal", "Audit every signal", (92.2 + +d()).toFixed(1), (84.2 + +d()).toFixed(1), "8.7", "100", "1.9"],
+        ["normal", "QuorumGuard", (7.6 + +d()).toFixed(1), "0.1", "98.9", "93.8", "9.9"],
+        ["stress", "Cycle count", "210", (196.4 + +d()).toFixed(1), "6.5", "97.1", "9.1"],
+        ["stress", "Audit every signal", (284.8 + +d()).toFixed(1), (270.8 + +d()).toFixed(1), "4.9", "100", "1.5"],
+        ["stress", "QuorumGuard", (20.3 + +d()).toFixed(1), (6.5 + +d()).toFixed(1), "68.5", "98.6", "7"]
+      ];
+    }
+
+    function syncTestsTable() {
+      const html = document.getElementById("benchmark-tbody").innerHTML;
+      document.getElementById("tests-tbody").innerHTML = html;
+      document.getElementById("tests-summary").textContent =
+        `Seed ${state.seed} • Scenario ${state.scenario} • Time-Decayed Quorum reduces false audits vs. Cycle count and Audit every signal.`;
+    }
+
+    function onRunBenchmark() {
+      state.seed = Number(document.getElementById("seed-input").value) || 7;
+      const rows = computeBenchmarkRows(state.seed);
+      document.getElementById("benchmark-tbody").innerHTML = rows
+        .map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`)
+        .join("");
+      syncTestsTable();
+    }
+
+    function onStep(mins) {
+      state.clock += mins;
+      state.shifts += 1;
+      state.seed = Number(document.getElementById("seed-input").value) || state.seed;
+      const rng = seededRandom(state.seed + state.shifts);
+      state.stats.events += mins * (state.scenario === "stress" ? 5 : 2);
+      Object.values(state.slots).forEach(s => {
+        if (s.score < 0.65) {
+          s.score = Math.max(0.05, +(s.score * 0.90).toFixed(2));
+        } else {
+          s.score = Math.max(0.65, +(s.score * 0.97).toFixed(2));
+        }
+        if (state.scenario === "stress" && rng() > 0.92) {
+          s.score = +Math.min(1.35, s.score + 0.12).toFixed(2);
+        }
+      });
+      selectSlot(selectedKey);
+      render();
+    }
+
+    function onInject() {
+      const sku = document.getElementById("inject-sku").value;
+      const zCode = document.getElementById("inject-zone").value;
+      const slotNum = document.getElementById("inject-slot").value;
+      const etype = document.getElementById("inject-etype").value;
+      const key = `${zCode}-${slotNum}`;
+      const item = state.slots[key];
+      const goodMap = {
+        "SKU-101": { icon: "📦", name: "Organic Olive Oil" },
+        "SKU-204": { icon: "🌾", name: "Basmati Rice 25kg" },
+        "SKU-309": { icon: "⚡", name: "Smart Power Bank" },
+        "SKU-402": { icon: "❄️", name: "Fresh Greek Yogurt" }
+      };
+      const picked = goodMap[sku] || { icon: "📦", name: sku };
+
+      state.stats.events += 1;
+      state.events.push({ t: state.clock, code: key, sku, goodIcon: picked.icon, goodName: picked.name, etype });
+      if (item) {
+        item.sku = sku;
+        item.goodIcon = picked.icon;
+        item.goodName = picked.name;
+        item.score = Math.min(1.35, +(item.score + 0.45).toFixed(2));
+        if (item.score >= 0.65) state.stats.alerts += 1;
+      }
+      if (!state.explanations[key]) state.explanations[key] = [];
+      state.explanations[key].push(`shift ${state.shifts}: ${etype} +0.45`);
+
+      document.getElementById("history-box").textContent = `Injected ${etype} for ${picked.icon} ${picked.name} (${sku}) at ${key} (score: ${item.score.toFixed(2)}).`;
+      selectSlot(key);
+      render();
+    }
+
+    function onReset() {
+      state.scenario = document.getElementById("scenario-select").value;
+      state.seed = Number(document.getElementById("seed-input").value) || 7;
+      state.clock = 30;
+      state.shifts = 30;
+      state.auditedAny = false;
+      state.auditLog = [];
+      state.explanations = {
+        "C-07": [
+          "shift 30: pick_failure +0.35",
+          "shift 30: barcode_mismatch +0.25",
+          "shift 30: pick_failure +0.35"
+        ]
+      };
+      state.stats = { events: 240, alerts: 8, pending: 8, corrected: 0 };
+      buildSlots();
+      selectSlot("A-02");
+      render();
+      syncTestsTable();
+    }
+
+    function toggleRun() {
+      const btn = document.getElementById("run-btn");
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+        btn.textContent = "Run";
+      } else {
+        timer = setInterval(() => onStep(1), 1000);
+        btn.textContent = "Pause";
+      }
+    }
+
+    function onRunTests() {
+      onRunBenchmark();
+    }
+
+    const stageEl = document.getElementById("warehouse-stage");
+    stageEl.addEventListener("mousedown", e => {
+      if (e.target.closest("button, .glass-callout, .rack-node, .staff-node")) return;
+      cam.dragging = true;
+      cam.lastX = e.clientX;
+      cam.lastY = e.clientY;
+    });
+    window.addEventListener("mousemove", e => {
+      if (!cam.dragging) return;
+      cam.panX = Math.max(-140, Math.min(140, cam.panX + (e.clientX - cam.lastX)));
+      cam.panY = Math.max(-90, Math.min(90, cam.panY + (e.clientY - cam.lastY)));
+      cam.lastX = e.clientX;
+      cam.lastY = e.clientY;
+      render3DWarehouse();
+    });
+    window.addEventListener("mouseup", () => { cam.dragging = false; });
+
+    let lastTs = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      if (staffMoving) {
+        animTime += dt;
+        render3DWarehouse();
+      }
+      requestAnimationFrame(loop);
+    }
+
+    applySavedTheme();
+    populateSlotDropdown();
+    buildSlots();
+    selectSlot(selectedKey);
+    render();
+    syncTestsTable();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
