@@ -1,3 +1,20 @@
+# QUORUMGUARD - run it
+
+```
+python server.py                           # dashboard + JSON API at http://localhost:8000
+python -m unittest discover -s tests -v    # 28 unit tests
+python simulator.py                        # full benchmark (10 seeds) as JSON
+```
+The dashboard (`static/index.html`) is a thin client: every number it shows (scores, alerts, audits, memory
+sensitivity, benchmark table) comes from `engine.py` and `simulator.py` through `server.py`. All data is synthetic.
+The 3D floor and operator figures are illustrative only and show 9 fixed bays; the full 48-slot map is the source of truth.
+
+Using it: pick a scenario and Run, or inject events on a slot. One event stays below the threshold; several mixed events
+within 90 min raise an audit. "Problem confirmed" counts the shelf, approves and corrects stock (sensitivity x1.3);
+"Shelf was correct" rejects it (x0.8).
+
+---
+
 # Person 1 – Warehouse Simulation & Scenarios
 
 ## 1. Overview
